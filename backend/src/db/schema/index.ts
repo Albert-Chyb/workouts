@@ -2,6 +2,7 @@ export {exercises} from './exercises';
 export {routines} from './routines';
 export {routineExercises} from './routine-exercises';
 export {routineExerciseSets, exerciseSetType} from './routine-exercise-sets';
+export {routineExerciseSetProgress} from './routine-exercise-set-progress';
 export {workouts} from './workouts';
 export {workoutExercises} from './workout-exercises';
 export {workoutExerciseSets} from './workout-exercise-sets';
