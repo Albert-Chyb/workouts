@@ -1,8 +1,9 @@
 import {drizzle} from "drizzle-orm/postgres";
+import {relations} from "./relations";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL was not provided");
 
-export const database = drizzle(databaseUrl);
+export const database = drizzle(databaseUrl, {relations});
 
 export type Database = typeof database;
