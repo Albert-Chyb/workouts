@@ -23,7 +23,7 @@ export const routineExerciseSets = pgTable(
     exerciseId: integer("exercise_id").notNull(),
     position: integer().notNull(),
     type: exerciseSetType().notNull(),
-    weight: numeric({ precision: 10, scale: 2 }),
+    weight: numeric({ precision: 10, scale: 2, mode: "number" }),
     repetitions: smallint(),
   },
   (table) => [
@@ -33,7 +33,7 @@ export const routineExerciseSets = pgTable(
     foreignKey({
       columns: [table.routineId, table.exerciseId],
       foreignColumns: [routineExercises.routineId, routineExercises.exerciseId],
-    }),
+    }).onDelete("cascade"),
     check(
       "routine_exercise_sets_position_nonnegative",
       sql`${table.position} >= 0`,
