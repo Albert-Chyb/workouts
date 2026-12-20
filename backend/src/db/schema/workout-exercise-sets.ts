@@ -18,7 +18,7 @@ export const workoutExerciseSets = pgTable(
     exerciseId: integer("exercise_id").notNull(),
     position: integer().notNull(),
     type: exerciseSetType().notNull(),
-    weight: numeric({ precision: 10, scale: 2 }).notNull(),
+    weight: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
     repetitions: smallint().notNull(),
   },
   (table) => [
