@@ -3,7 +3,7 @@ import { positiveId } from "../../../shared/schemas.ts";
 import { routine } from "./routine.schemas.ts";
 
 export const routineParams = z.object({
-  id: positiveId.pipe(routine.shape.id),
+  id: positiveId(routine.shape.id),
 });
 
 export * from "./exercise.schemas.ts";

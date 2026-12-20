@@ -3,7 +3,7 @@ import { positiveId } from "../../../shared/schemas.ts";
 import { workout, workoutInsert } from "./workout.schemas.ts";
 
 export const workoutParams = z.object({
-  id: positiveId.pipe(workout.shape.id),
+  id: positiveId(workout.shape.id),
 });
 
 const timestamp = z.iso.datetime({ offset: true });

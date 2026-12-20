@@ -31,7 +31,7 @@ export const exerciseUpdate = createUpdateSchema(exercises, exerciseRefinements)
   .openapi("ExerciseUpdate");
 
 export const exerciseParams = z.object({
-  id: positiveId.pipe(exercise.shape.id),
+  id: positiveId(exercise.shape.id),
 });
 
 export type Exercise = z.infer<typeof exercise>;
