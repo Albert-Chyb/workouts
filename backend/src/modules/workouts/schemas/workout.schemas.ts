@@ -29,3 +29,6 @@ export const workoutInsert = createInsertSchema(workouts, {
 
 export type Workout = z.infer<typeof workout>;
 export type WorkoutInsert = z.infer<typeof workoutInsert>;
+
+export const workoutSummary = workout.omit({ exercises: true });
+export type WorkoutSummary = z.infer<typeof workoutSummary>;

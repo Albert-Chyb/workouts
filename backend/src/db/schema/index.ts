@@ -7,7 +7,7 @@ export {
 } from "./routine-exercises";
 export { routineExerciseSets, exerciseSetType } from "./routine-exercise-sets";
 export { routineExerciseSetProgress } from "./routine-exercise-set-progress";
-export { workouts } from "./workouts";
+export { workouts, workoutsRoutineIdFk } from "./workouts";
 export {
   workoutExercises,
   workoutExercisesExerciseIdFk,
