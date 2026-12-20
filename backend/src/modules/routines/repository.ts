@@ -12,13 +12,13 @@ import {
   RoutineNotFoundError,
   RoutineWriteError,
 } from "./errors";
-import { routineSetPublicFields } from "./set.schemas.ts";
-import { routineExercisePublicFields } from "./exercise.schemas.ts";
 import {
   type Routine,
   type RoutineInsert,
   routinePublicFields,
-} from "./routine.schemas.ts";
+  routineSetPublicFields,
+  routineExercisePublicFields,
+} from "./schemas";
 
 const relations = {
   columns: routinePublicFields,

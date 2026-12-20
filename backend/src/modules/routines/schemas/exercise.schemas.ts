@@ -1,5 +1,5 @@
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
-import { routineExercises } from "../../db/schema";
+import { routineExercises } from "../../../db/schema";
 import { z } from "@hono/zod-openapi";
 import { routineSetInsert, routineSetSelect } from "./set.schemas.ts";
 

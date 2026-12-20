@@ -1,7 +1,7 @@
 import { z } from "@hono/zod-openapi";
 import { exercise, exerciseInput } from "./exercise.schemas.ts";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
-import { routines } from "../../db/schema";
+import { routines } from "../../../db/schema";
 
 export const routinePublicFields = {
   name: true,

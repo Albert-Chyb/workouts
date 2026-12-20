@@ -8,8 +8,8 @@ import {
   updateRoutine,
 } from "./repository";
 import { createRouter } from "../../shared/router";
+import { routine, routineInsert } from "./schemas";
 import { routineParams } from "./schemas";
-import { routine, routineInsert } from "./routine.schemas.ts";
 
 export const routineRoutes = createRouter();
 
