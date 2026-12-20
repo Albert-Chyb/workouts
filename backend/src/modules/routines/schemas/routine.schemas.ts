@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { exercise, exerciseInput } from "./exercise.schemas.ts";
+import { exercise, exerciseInsert } from "./exercise.schemas.ts";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
 import { routines } from "../../../db/schema";
 
@@ -12,7 +12,7 @@ const routineRefinements = {
 };
 
 const exerciseList = z
-  .array(exerciseInput)
+  .array(exerciseInsert)
   .refine(
     (rows) => new Set(rows.map((row) => row.exerciseId)).size === rows.length,
     "Each exercise may appear only once",
@@ -27,6 +27,13 @@ export const routineInsert = createInsertSchema(routines, routineRefinements)
   .strict()
   .openapi("RoutineInsert");
 
+export const routineSummary = routine.pick({
+  id: true,
+  name: true,
+});
+
 export type Routine = z.infer<typeof routine>;
 
 export type RoutineInsert = z.infer<typeof routineInsert>;
+
+export type RoutineSummary = z.infer<typeof routineSummary>;

@@ -18,6 +18,8 @@ import {
   routinePublicFields,
   routineSetPublicFields,
   routineExercisePublicFields,
+  type RoutineSummary,
+  type RoutineExerciseInsert,
 } from "./schemas";
 
 const relations = {
@@ -80,9 +82,7 @@ export function updateRoutine(
   });
 }
 
-export async function deleteRoutine(
-  id: number,
-): Promise<Pick<Routine, "id" | "name">> {
+export async function deleteRoutine(id: number): Promise<RoutineSummary> {
   const [row] = await database
     .delete(routines)
     .where(eq(routines.id, id))
@@ -94,7 +94,7 @@ export async function deleteRoutine(
 async function insertExercises(
   tx: Transaction,
   routineId: number,
-  exercises: RoutineInsert["exercises"],
+  exercises: RoutineExerciseInsert[],
 ): Promise<void> {
   if (exercises.length === 0) return;
   try {
@@ -116,7 +116,7 @@ async function insertExercises(
 async function insertExerciseSets(
   tx: Transaction,
   routineId: number,
-  exercises: RoutineInsert["exercises"],
+  exercises: RoutineExerciseInsert[],
 ): Promise<void> {
   const sets = exercises.flatMap(({ exerciseId, sets }) =>
     sets.map((set, position) => ({

@@ -11,9 +11,13 @@ export const exercise = createSelectSchema(routineExercises)
   .pick(routineExercisePublicFields)
   .extend({ sets: z.array(routineSetSelect) });
 
-export const exerciseInput = createInsertSchema(routineExercises, {
+export const exerciseInsert = createInsertSchema(routineExercises, {
   exerciseId: (s) => s.positive(),
 })
   .pick(routineExercisePublicFields)
   .extend({ sets: z.array(routineSetInsert) })
   .strict();
+
+export type RoutineExercise = z.infer<typeof exercise>;
+
+export type RoutineExerciseInsert = z.infer<typeof exerciseInsert>;
