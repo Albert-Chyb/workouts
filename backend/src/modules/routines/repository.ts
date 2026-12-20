@@ -8,7 +8,7 @@ import {
   routineExerciseSets,
 } from "../../db/schema";
 import {
-  RoutineExerciseNotFoundError,
+  InvalidExerciseReferenceError,
   RoutineNotFoundError,
   RoutineWriteError,
 } from "./errors";
@@ -107,7 +107,7 @@ async function insertExercises(
     );
   } catch (err) {
     if (isForeignKeyViolation(err, routineExercisesExerciseIdFk)) {
-      throw new RoutineExerciseNotFoundError(err);
+      throw new InvalidExerciseReferenceError(err);
     }
     throw err;
   }

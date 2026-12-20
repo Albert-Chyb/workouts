@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { RoutineExerciseNotFoundError, RoutineNotFoundError } from "./errors";
+import { RoutineNotFoundError } from "./errors";
 import {
   createRoutine,
   deleteRoutine,
@@ -8,8 +8,7 @@ import {
   updateRoutine,
 } from "./repository";
 import { createRouter } from "../../shared/router";
-import { routine, routineInsert } from "./schemas";
-import { routineParams } from "./schemas";
+import { routine, routineInsert, routineParams, routineSummary } from "./schemas";
 
 export const routineRoutes = createRouter();
 
@@ -55,14 +54,8 @@ routineRoutes.openapi(
     },
   }),
   async (c) => {
-    try {
-      const row = await createRoutine(c.req.valid("json"));
-      return c.json(row, 201);
-    } catch (err) {
-      if (err instanceof RoutineExerciseNotFoundError)
-        return c.json({ message: err.message }, 400);
-      throw err;
-    }
+    const row = await createRoutine(c.req.valid("json"));
+    return c.json(row, 201);
   },
 );
 
@@ -88,13 +81,7 @@ routineRoutes.openapi(
   }),
   async (c) => {
     const { id } = c.req.valid("param");
-    try {
-      return c.json(await getRoutine(id), 200);
-    } catch (err) {
-      if (err instanceof RoutineNotFoundError)
-        return c.json({ message: err.message }, 404);
-      throw err;
-    }
+    return c.json(await getRoutine(id), 200);
   },
 );
 
@@ -126,19 +113,11 @@ routineRoutes.openapi(
     },
   }),
   async (c) => {
-    try {
-      const row = await updateRoutine(
-        c.req.valid("param").id,
-        c.req.valid("json"),
-      );
-      return c.json(row, 200);
-    } catch (err) {
-      if (err instanceof RoutineNotFoundError)
-        return c.json({ message: err.message }, 404);
-      if (err instanceof RoutineExerciseNotFoundError)
-        return c.json({ message: err.message }, 400);
-      throw err;
-    }
+    const row = await updateRoutine(
+      c.req.valid("param").id,
+      c.req.valid("json"),
+    );
+    return c.json(row, 200);
   },
 );
 
@@ -150,7 +129,7 @@ routineRoutes.openapi(
     responses: {
       200: {
         description: "Deleted routine",
-        content: { "application/json": { schema: routine } },
+        content: { "application/json": { schema: routineSummary } },
       },
       204: { description: "Routine did not exist" },
       400: {

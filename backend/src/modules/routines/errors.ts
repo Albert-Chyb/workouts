@@ -1,11 +1,13 @@
-export class RoutineExerciseNotFoundError extends Error {
+import { BadRequestError, NotFoundError } from "../../shared/errors";
+
+export class InvalidExerciseReferenceError extends BadRequestError {
   constructor(cause: unknown) {
-    super("Exercise not found", { cause });
-    this.name = "RoutineExerciseNotFoundError";
+    super("Invalid exercise reference", { cause });
+    this.name = "InvalidExerciseReferenceError";
   }
 }
 
-export class RoutineNotFoundError extends Error {
+export class RoutineNotFoundError extends NotFoundError {
   constructor(readonly id: number) {
     super("Routine not found");
     this.name = "RoutineNotFoundError";

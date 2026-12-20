@@ -1,3 +1,4 @@
+import { ExerciseInUseError, ExerciseNotFoundError } from "./errors";
 import { createRoute, z } from "@hono/zod-openapi";
 import { eq } from "drizzle-orm";
 import { database } from "../../db/database";
@@ -94,9 +95,8 @@ exerciseRoutes.openapi(
       .select()
       .from(exercises)
       .where(eq(exercises.id, id));
-    return row
-      ? c.json(row, 200)
-      : c.json({ message: "Exercise not found" }, 404);
+    if (!row) throw new ExerciseNotFoundError();
+    return c.json(row, 200);
   },
 );
 
@@ -134,9 +134,8 @@ exerciseRoutes.openapi(
       .set(c.req.valid("json"))
       .where(eq(exercises.id, id))
       .returning();
-    return row
-      ? c.json(row, 200)
-      : c.json({ message: "Exercise not found" }, 404);
+    if (!row) throw new ExerciseNotFoundError();
+    return c.json(row, 200);
   },
 );
 
@@ -171,10 +170,10 @@ exerciseRoutes.openapi(
       return row ? c.json(row, 200) : c.body(null, 204);
     } catch (err) {
       if (isForeignKeyViolation(err, routineExercisesExerciseIdFk)) {
-        return c.json({ message: "Exercise is used by a routine" }, 409);
+        throw new ExerciseInUseError("routine", err);
       }
       if (isForeignKeyViolation(err, workoutExercisesExerciseIdFk)) {
-        return c.json({ message: "Exercise is used by a workout" }, 409);
+        throw new ExerciseInUseError("workout", err);
       }
       throw err;
     }

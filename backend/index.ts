@@ -1,8 +1,10 @@
+import { handleError } from "./src/shared/error-handler";
 import { exerciseRoutes } from "./src/modules/exercises";
 import { routineRoutes } from "./src/modules/routines";
 import { createRouter } from "./src/shared/router";
 
 const app = createRouter();
+app.onError(handleError);
 app.route("/exercises", exerciseRoutes);
 app.route("/routines", routineRoutes);
 app.doc("/openapi.json", {
