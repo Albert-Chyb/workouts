@@ -1,15 +1,14 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { WorkoutNotFoundError } from "./errors";
 import {
-  createWorkout,
   deleteWorkout,
   getWorkout,
   listWorkouts,
-  updateWorkout,
+  upsertWorkout,
 } from "./repository";
 import { createRouter } from "../../shared/router";
 import {
-  workoutBody,
+  workoutUpdateBody,
   workoutParams,
   workoutResponse,
   workoutSummaryResponse,
@@ -33,34 +32,6 @@ workoutRoutes.openapi(
   async (c) => {
     const rows = await listWorkouts();
     return c.json(rows, 200);
-  },
-);
-
-workoutRoutes.openapi(
-  createRoute({
-    method: "post",
-    path: "/",
-    request: {
-      body: {
-        description: "Workout with exercises and sets in array order",
-        content: { "application/json": { schema: workoutBody } },
-        required: true,
-      },
-    },
-    responses: {
-      201: {
-        description: "Created workout",
-        content: { "application/json": { schema: workoutResponse } },
-      },
-      400: {
-        description: "Invalid request",
-        content: { "application/json": { schema: error } },
-      },
-    },
-  }),
-  async (c) => {
-    const row = await createWorkout(c.req.valid("json"));
-    return c.json(row, 201);
   },
 );
 
@@ -98,27 +69,23 @@ workoutRoutes.openapi(
       params: workoutParams,
       body: {
         description: "Complete workout in exercise and set order",
-        content: { "application/json": { schema: workoutBody } },
+        content: { "application/json": { schema: workoutUpdateBody } },
         required: true,
       },
     },
     responses: {
       200: {
-        description: "Replaced workout",
+        description: "Created or replaced workout",
         content: { "application/json": { schema: workoutResponse } },
       },
       400: {
         description: "Invalid request",
         content: { "application/json": { schema: error } },
       },
-      404: {
-        description: "Workout not found",
-        content: { "application/json": { schema: error } },
-      },
     },
   }),
   async (c) => {
-    const row = await updateWorkout(
+    const row = await upsertWorkout(
       c.req.valid("param").id,
       c.req.valid("json"),
     );

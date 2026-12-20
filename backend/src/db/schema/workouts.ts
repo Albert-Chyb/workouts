@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  uuid,
   foreignKey,
   integer,
   pgTable,
@@ -17,7 +18,7 @@ export const workoutsRoutineIdFk = "workouts_routine_id_routines_id_fk";
 export const workouts = pgTable(
   "workouts",
   {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    id: uuid().primaryKey(),
     routineId: integer("routine_id"),
     name: text().notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),

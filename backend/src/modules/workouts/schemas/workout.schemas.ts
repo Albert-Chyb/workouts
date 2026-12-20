@@ -16,6 +16,7 @@ export const workoutInsert = createInsertSchema(workouts, {
   name: (schema: z.ZodString) =>
     schema.trim().min(NAME_MIN_LENGTH).max(NAME_MAX_LENGTH),
 })
+  .omit({ id: true })
   .extend({
     exercises: z
       .array(workoutExerciseInsert)

@@ -8,7 +8,7 @@ export class InvalidExerciseReferenceError extends BadRequestError {
 }
 
 export class WorkoutNotFoundError extends NotFoundError {
-  constructor(readonly id: number) {
+  constructor(readonly id: string) {
     super("Workout not found");
     this.name = "WorkoutNotFoundError";
   }

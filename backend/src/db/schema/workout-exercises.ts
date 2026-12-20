@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  uuid,
   foreignKey,
   integer,
   pgTable,
@@ -20,7 +21,7 @@ export const workoutExercisesExerciseIdFk =
 export const workoutExercises = pgTable(
   "workout_exercises",
   {
-    workoutId: integer("workout_id")
+    workoutId: uuid("workout_id")
       .notNull()
       .references(() => workouts.id, { onDelete: "cascade" }),
     position: integer().notNull(),

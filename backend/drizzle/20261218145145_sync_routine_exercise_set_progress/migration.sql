@@ -3,7 +3,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    workout_ids integer[];
+    workout_ids uuid[];
     routine_ids integer[];
     target_routine_id integer;
 BEGIN

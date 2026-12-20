@@ -43,7 +43,7 @@ export function listWorkouts(): Promise<Workout[]> {
   });
 }
 
-export async function getWorkout(id: number): Promise<Workout> {
+export async function getWorkout(id: string): Promise<Workout> {
   const row = await database.query.workouts.findFirst({
     where: { id },
     with: relations,
@@ -52,32 +52,17 @@ export async function getWorkout(id: number): Promise<Workout> {
   return row;
 }
 
-export function createWorkout(workout: WorkoutInsert): Promise<Workout> {
-  const { name, routineId, startedAt, finishedAt, exercises } = workout;
-  return writeWorkout(async (tx) => {
-    const [row] = await tx
-      .insert(workouts)
-      .values({ name, routineId, startedAt, finishedAt })
-      .returning();
-    if (!row) throw new WorkoutWriteError("Insert returned no workout");
-    await insertExercises(tx, row.id, exercises);
-    await insertExerciseSets(tx, row.id, exercises);
-    return readSavedWorkout(tx, row.id);
-  });
-}
-
-export function updateWorkout(
-  id: number,
+export function upsertWorkout(
+  id: string,
   workout: WorkoutInsert,
 ): Promise<Workout> {
   const { name, routineId, startedAt, finishedAt, exercises } = workout;
   return writeWorkout(async (tx) => {
-    const [row] = await tx
-      .update(workouts)
-      .set({ name, routineId, startedAt, finishedAt })
-      .where(eq(workouts.id, id))
-      .returning();
-    if (!row) throw new WorkoutNotFoundError(id);
+    const fields = { name, routineId, startedAt, finishedAt };
+    await tx
+      .insert(workouts)
+      .values({ id, ...fields })
+      .onConflictDoUpdate({ target: workouts.id, set: fields });
     await tx.delete(workoutExercises).where(eq(workoutExercises.workoutId, id));
     await insertExercises(tx, id, exercises);
     await insertExerciseSets(tx, id, exercises);
@@ -85,7 +70,7 @@ export function updateWorkout(
   });
 }
 
-export async function deleteWorkout(id: number): Promise<WorkoutSummary> {
+export async function deleteWorkout(id: string): Promise<WorkoutSummary> {
   const [row] = await database
     .delete(workouts)
     .where(eq(workouts.id, id))
@@ -96,7 +81,7 @@ export async function deleteWorkout(id: number): Promise<WorkoutSummary> {
 
 async function insertExercises(
   tx: Transaction,
-  workoutId: number,
+  workoutId: string,
   exercises: WorkoutExerciseInsert[],
 ): Promise<void> {
   if (exercises.length === 0) return;
@@ -119,7 +104,7 @@ async function insertExercises(
 
 async function insertExerciseSets(
   tx: Transaction,
-  workoutId: number,
+  workoutId: string,
   exercises: WorkoutExerciseInsert[],
 ): Promise<void> {
   const sets = exercises.flatMap(({ exerciseId, sets }) =>
@@ -133,7 +118,7 @@ async function insertExerciseSets(
   if (sets.length > 0) await tx.insert(workoutExerciseSets).values(sets);
 }
 
-async function readSavedWorkout(tx: Transaction, id: number): Promise<Workout> {
+async function readSavedWorkout(tx: Transaction, id: string): Promise<Workout> {
   const result = await tx.query.workouts.findFirst({
     where: { id },
     with: relations,

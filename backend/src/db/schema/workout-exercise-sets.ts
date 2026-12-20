@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  uuid,
   foreignKey,
   integer,
   numeric,
@@ -19,7 +20,7 @@ export const WEIGHT_SCALE = 2;
 export const workoutExerciseSets = pgTable(
   "workout_exercise_sets",
   {
-    workoutId: integer("workout_id").notNull(),
+    workoutId: uuid("workout_id").notNull(),
     exerciseId: integer("exercise_id").notNull(),
     position: integer().notNull(),
     type: exerciseSetType().notNull(),

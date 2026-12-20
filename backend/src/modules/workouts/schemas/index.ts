@@ -1,28 +1,32 @@
 import { z } from "@hono/zod-openapi";
-import { positiveId } from "../../../shared/schemas.ts";
 import { workout, workoutInsert } from "./workout.schemas.ts";
 
 export const workoutParams = z.object({
-  id: positiveId(workout.shape.id),
+  id: workout.shape.id,
 });
 
 const timestamp = z.iso.datetime({ offset: true });
 
-export const workoutBody = z
-  .strictObject({
-    ...workoutInsert.shape,
-    startedAt: timestamp,
-    finishedAt: timestamp,
-  })
-  .transform((body): z.input<typeof workoutInsert> => ({
+const bodySchema = z.strictObject({
+  ...workoutInsert.shape,
+  startedAt: timestamp,
+  finishedAt: timestamp,
+});
+
+function parseDates(
+  body: z.output<typeof bodySchema>,
+): z.input<typeof workoutInsert> {
+  return {
     ...body,
     startedAt: new Date(body.startedAt),
     finishedAt: new Date(body.finishedAt),
-  }))
-  .pipe(workoutInsert)
-  .openapi("WorkoutInsert");
+  };
+}
 
-export type WorkoutBody = z.infer<typeof workoutBody>;
+export const workoutUpdateBody = bodySchema
+  .transform(parseDates)
+  .pipe(workoutInsert)
+  .openapi("WorkoutUpdate");
 
 export const workoutResponse = workout
   .extend({
