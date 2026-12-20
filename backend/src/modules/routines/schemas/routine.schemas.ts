@@ -8,6 +8,7 @@ import {
 } from "../../../db/schema/routines";
 
 export const routinePublicFields = {
+  id: true,
   name: true,
 } as const;
 
@@ -32,10 +33,7 @@ export const routineInsert = createInsertSchema(routines, routineRefinements)
   .strict()
   .openapi("RoutineInsert");
 
-export const routineSummary = routine.pick({
-  id: true,
-  name: true,
-});
+export const routineSummary = routine.pick(routinePublicFields);
 
 export type Routine = z.infer<typeof routine>;
 

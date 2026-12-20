@@ -23,7 +23,6 @@ import {
 } from "./schemas";
 
 const relations = {
-  columns: routinePublicFields,
   exercises: {
     columns: routineExercisePublicFields,
     orderBy: { position: "asc" },
@@ -36,9 +35,11 @@ const relations = {
   },
 } as const;
 
+const routineSelection = { columns: routinePublicFields, with: relations };
+
 export function listRoutines(): Promise<Routine[]> {
   return database.query.routines.findMany({
-    with: relations,
+    ...routineSelection,
     orderBy: { id: "asc" },
   });
 }
@@ -46,7 +47,7 @@ export function listRoutines(): Promise<Routine[]> {
 export async function getRoutine(id: number): Promise<Routine> {
   const row = await database.query.routines.findFirst({
     where: { id },
-    with: relations,
+    ...routineSelection,
   });
   if (!row) throw new RoutineNotFoundError(id);
   return row;
@@ -132,7 +133,7 @@ async function insertExerciseSets(
 async function readSavedRoutine(tx: Transaction, id: number): Promise<Routine> {
   const result = await tx.query.routines.findFirst({
     where: { id },
-    with: relations,
+    ...routineSelection,
   });
   if (!result) throw new RoutineWriteError("Saved routine could not be read");
   return result;
