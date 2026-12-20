@@ -22,12 +22,16 @@ export const workoutBody = z
   .pipe(workoutInsert)
   .openapi("WorkoutInsert");
 
+export type WorkoutBody = z.infer<typeof workoutBody>;
+
 export const workoutResponse = workout
   .extend({
     startedAt: timestamp,
     finishedAt: timestamp,
   })
   .openapi("WorkoutResponse");
+
+export const workoutSummaryResponse = workoutResponse.omit({ exercises: true });
 
 export * from "./exercise.schemas.ts";
 export * from "./workout.schemas.ts";
