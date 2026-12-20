@@ -11,6 +11,11 @@ import {
 import { exerciseSetType } from "./routine-exercise-sets";
 import { workoutExercises } from "./workout-exercises";
 
+export const REPETITIONS_EXCLUSIVE_MIN = 0;
+export const WEIGHT_MIN = 0;
+export const WEIGHT_PRECISION = 10;
+export const WEIGHT_SCALE = 2;
+
 export const workoutExerciseSets = pgTable(
   "workout_exercise_sets",
   {
@@ -18,7 +23,11 @@ export const workoutExerciseSets = pgTable(
     exerciseId: integer("exercise_id").notNull(),
     position: integer().notNull(),
     type: exerciseSetType().notNull(),
-    weight: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
+    weight: numeric({
+      precision: WEIGHT_PRECISION,
+      scale: WEIGHT_SCALE,
+      mode: "number",
+    }).notNull(),
     repetitions: smallint().notNull(),
   },
   (table) => [
@@ -35,11 +44,11 @@ export const workoutExerciseSets = pgTable(
     ),
     check(
       "workout_exercise_sets_repetitions_positive",
-      sql`${table.repetitions} > 0`,
+      sql`${table.repetitions} > ${REPETITIONS_EXCLUSIVE_MIN}`,
     ),
     check(
       "workout_exercise_sets_weight_nonnegative",
-      sql`${table.weight} >= 0 and ${table.weight} <> 'NaN'`,
+      sql`${table.weight} >= ${WEIGHT_MIN} and ${table.weight} <> 'NaN'`,
     ),
   ],
 );

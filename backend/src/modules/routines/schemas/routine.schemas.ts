@@ -1,14 +1,19 @@
 import { z } from "@hono/zod-openapi";
 import { exercise, exerciseInsert } from "./exercise.schemas.ts";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
-import { routines } from "../../../db/schema";
+import {
+  routines,
+  NAME_MIN_LENGTH,
+  NAME_MAX_LENGTH,
+} from "../../../db/schema/routines";
 
 export const routinePublicFields = {
   name: true,
 } as const;
 
 const routineRefinements = {
-  name: (schema: z.ZodString) => schema.trim().min(1).max(80),
+  name: (schema: z.ZodString) =>
+    schema.trim().min(NAME_MIN_LENGTH).max(NAME_MAX_LENGTH),
 };
 
 const exerciseList = z

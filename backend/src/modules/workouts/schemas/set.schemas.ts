@@ -1,6 +1,11 @@
 import { z } from "@hono/zod-openapi";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
-import { workoutExerciseSets } from "../../../db/schema";
+import {
+  workoutExerciseSets,
+  REPETITIONS_EXCLUSIVE_MIN,
+  WEIGHT_MIN,
+  WEIGHT_SCALE,
+} from "../../../db/schema/workout-exercise-sets";
 
 export const workoutSetPublicFields = {
   type: true,
@@ -13,8 +18,8 @@ export const workoutSet = createSelectSchema(workoutExerciseSets).pick(
 );
 
 export const workoutSetInsert = createInsertSchema(workoutExerciseSets, {
-  weight: (s) => s.nonnegative().multipleOf(0.01),
-  repetitions: (s) => s.positive(),
+  repetitions: (schema) => schema.gt(REPETITIONS_EXCLUSIVE_MIN),
+  weight: (schema) => schema.min(WEIGHT_MIN).multipleOf(10 ** -WEIGHT_SCALE),
 })
   .pick(workoutSetPublicFields)
   .strict();

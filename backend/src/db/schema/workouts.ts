@@ -9,6 +9,9 @@ import {
 } from "drizzle-orm/pg-core";
 import { routines } from "./routines";
 
+export const NAME_MIN_LENGTH = 1;
+export const NAME_MAX_LENGTH = 80;
+
 export const workoutsRoutineIdFk = "workouts_routine_id_routines_id_fk";
 
 export const workouts = pgTable(
@@ -28,8 +31,11 @@ export const workouts = pgTable(
     }).onDelete("set null"),
     check(
       "workouts_name_length",
-      sql`length(trim(${table.name})) between 1 and 80`,
+      sql`length(trim(${table.name})) between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH}`,
     ),
-    check("workouts_time_order", sql`${table.finishedAt} >= ${table.startedAt}`),
+    check(
+      "workouts_time_order",
+      sql`${table.finishedAt} >= ${table.startedAt}`,
+    ),
   ],
 );

@@ -11,6 +11,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { routineExercises } from "./routine-exercises";
 
+export const REPETITIONS_EXCLUSIVE_MIN = 0;
+export const WEIGHT_MIN = 0;
+export const WEIGHT_PRECISION = 10;
+export const WEIGHT_SCALE = 2;
+
 export const exerciseSetType = pgEnum("exercise_set_type", [
   "normal",
   "warmup",
@@ -23,7 +28,11 @@ export const routineExerciseSets = pgTable(
     exerciseId: integer("exercise_id").notNull(),
     position: integer().notNull(),
     type: exerciseSetType().notNull(),
-    weight: numeric({ precision: 10, scale: 2, mode: "number" }),
+    weight: numeric({
+      precision: WEIGHT_PRECISION,
+      scale: WEIGHT_SCALE,
+      mode: "number",
+    }),
     repetitions: smallint(),
   },
   (table) => [
@@ -40,11 +49,11 @@ export const routineExerciseSets = pgTable(
     ),
     check(
       "routine_exercise_sets_repetitions_positive",
-      sql`${table.repetitions} > 0`,
+      sql`${table.repetitions} > ${REPETITIONS_EXCLUSIVE_MIN}`,
     ),
     check(
       "routine_exercise_sets_weight_nonnegative",
-      sql`${table.weight} >= 0 and ${table.weight} <> 'NaN'`,
+      sql`${table.weight} >= ${WEIGHT_MIN} and ${table.weight} <> 'NaN'`,
     ),
   ],
 );

@@ -12,6 +12,11 @@ import { exercises } from "./exercises";
 import { exerciseSetType } from "./routine-exercise-sets";
 import { routines } from "./routines";
 
+export const REPETITIONS_EXCLUSIVE_MIN = 0;
+export const WEIGHT_MIN = 0;
+export const WEIGHT_PRECISION = 10;
+export const WEIGHT_SCALE = 2;
+
 export const routineExerciseSetProgress = pgTable(
   "routine_exercise_set_progress",
   {
@@ -23,7 +28,10 @@ export const routineExerciseSetProgress = pgTable(
       .references(() => exercises.id, { onDelete: "cascade" }),
     setType: exerciseSetType("set_type").notNull(),
     setPosition: integer("set_position").notNull(),
-    weight: numeric({ precision: 10, scale: 2 }).notNull(),
+    weight: numeric({
+      precision: WEIGHT_PRECISION,
+      scale: WEIGHT_SCALE,
+    }).notNull(),
     repetitions: smallint().notNull(),
     workoutFinishedAt: timestamp("workout_finished_at", {
       withTimezone: true,
@@ -31,7 +39,12 @@ export const routineExerciseSetProgress = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [table.routineId, table.exerciseId, table.setType, table.setPosition],
+      columns: [
+        table.routineId,
+        table.exerciseId,
+        table.setType,
+        table.setPosition,
+      ],
     }),
     check(
       "routine_exercise_set_progress_position_nonnegative",
@@ -39,11 +52,11 @@ export const routineExerciseSetProgress = pgTable(
     ),
     check(
       "routine_exercise_set_progress_repetitions_positive",
-      sql`${table.repetitions} > 0`,
+      sql`${table.repetitions} > ${REPETITIONS_EXCLUSIVE_MIN}`,
     ),
     check(
       "routine_exercise_set_progress_weight_nonnegative",
-      sql`${table.weight} >= 0 and ${table.weight} <> 'NaN'`,
+      sql`${table.weight} >= ${WEIGHT_MIN} and ${table.weight} <> 'NaN'`,
     ),
   ],
 );

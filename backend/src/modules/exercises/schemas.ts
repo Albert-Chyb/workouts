@@ -4,11 +4,16 @@ import {
   createSelectSchema,
   createUpdateSchema,
 } from "drizzle-orm/zod";
-import { exercises } from "../../db/schema";
+import {
+  exercises,
+  NAME_MIN_LENGTH,
+  NAME_MAX_LENGTH,
+} from "../../db/schema/exercises";
 import { positiveId } from "../../shared/schemas";
 
 const exerciseRefinements = {
-  name: (schema: z.ZodString) => schema.trim().min(1).max(80),
+  name: (schema: z.ZodString) =>
+    schema.trim().min(NAME_MIN_LENGTH).max(NAME_MAX_LENGTH),
 };
 
 export const exercise = createSelectSchema(

@@ -11,6 +11,9 @@ import {
 import { exercises } from "./exercises";
 import { workouts } from "./workouts";
 
+export const NAME_MIN_LENGTH = 1;
+export const NAME_MAX_LENGTH = 80;
+
 export const workoutExercisesExerciseIdFk =
   "workout_exercises_exercise_id_exercises_id_fk";
 
@@ -38,7 +41,7 @@ export const workoutExercises = pgTable(
     ),
     check(
       "workout_exercises_name_length",
-      sql`length(trim(${table.name})) between 1 and 80`,
+      sql`length(trim(${table.name})) between ${NAME_MIN_LENGTH} and ${NAME_MAX_LENGTH}`,
     ),
   ],
 );
