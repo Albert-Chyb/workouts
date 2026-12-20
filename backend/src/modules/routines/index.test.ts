@@ -79,9 +79,8 @@ const saved = {
   ],
 };
 
-test("rejects incomplete replacements, duplicate exercises and invalid sets", async () => {
+test("rejects missing sets, duplicate exercises and invalid sets", async () => {
   for (const exercises of [
-    undefined,
     [{ exerciseId: 7 }],
     [input.exercises[0], input.exercises[0]],
     ...[
@@ -167,17 +166,22 @@ test("PUT rolls back on missing exercise", async () => {
   const query = mockTransaction({ conflict: true });
   const response = await write("/routines/1", "PUT", input);
   expect(response.status).toBe(400);
-  expect(await response.json()).toEqual({ message: "Exercise not found" });
+  expect(await response.json()).toEqual({
+    message: "Invalid exercise reference",
+  });
   expect(JSON.stringify(query.mock.calls.at(-1))).toContain("rollback");
 });
 
-test("PUT clears all exercises", async () => {
+test("PUT clears all exercises when omitted or empty", async () => {
   mockTransaction({ empty: true });
-  const response = await write("/routines/1", "PUT", {
-    name: "Push",
-    exercises: [],
-  });
-  expect(await response.json()).toEqual({ id: 1, name: "Push", exercises: [] });
+  for (const body of [{ name: "Push" }, { name: "Push", exercises: [] }]) {
+    const response = await write("/routines/1", "PUT", body);
+    expect(await response.json()).toEqual({
+      id: 1,
+      name: "Push",
+      exercises: [],
+    });
+  }
 });
 
 test("a missing insert result raises a write error and rolls back", async () => {
